@@ -24,7 +24,7 @@ TESTSET_PATH = Path("eval/testset.json")
 METRICS = {m.name: m for m in [context_precision, context_recall, faithfulness, answer_relevancy, answer_correctness]}
 
 
-# [+] RAGAS rows from a test set run (eval/run_eval.py), ground truth = reference answer, chat_id = "<question id>/<single|multi>".
+# [+] RAGAS rows from a test set run, ground truth = reference answer, chat_id = "<question id>/<single|multi>".
 def build_ragas_dataset_from_answers(answers_path: Path) -> Dataset:
     references = {q["question"]: q["reference"] for q in json.load(open(TESTSET_PATH, encoding="utf-8"))}
     rows = []
@@ -41,7 +41,7 @@ def build_ragas_dataset_from_answers(answers_path: Path) -> Dataset:
     return Dataset.from_list(rows)
 
 
-# [+] Judge LLM (Groq, otherwise OpenAI gpt-4o-mini) + the embedding model of the RAG system.
+# [+] Judge LLM (Groq) + the embedding model of the RAG system.
 def get_ragas_models(config: RAGConfig):
     if os.getenv("GROQ_API_KEY"):
         # large max_tokens: long judgements are not truncated
@@ -54,7 +54,7 @@ def get_ragas_models(config: RAGConfig):
     return ChatOpenAI(model="gpt-4o-mini", temperature=0.0), OpenAIEmbeddings(model="text-embedding-3-small")
 
 
-# [+] Compute the metrics (all 5 by default), one row per answer.
+# [+] Compute the metrics, one row per answer.
 def run_ragas(dataset: Dataset, config: RAGConfig, metric_names: list[str] | None = None) -> pd.DataFrame:
     eval_llm, eval_embeddings = get_ragas_models(config)
 
